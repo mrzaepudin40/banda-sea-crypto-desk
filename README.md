@@ -23,8 +23,9 @@ places either — the desk therefore sizes **bravely but shaped**:
 - **Long and short perps** — BTC, ETH, SOL, XRP, DOGE, LINK, AVAX perpetuals,
   so down-trends earn instead of forcing flat days.
 - **Volatility targeting** — per-coin weights scale inversely with daily
-  vol toward a ~2.8% daily portfolio vol, with per-coin (0.85x), gross
-  (3.2x) and net (2.2x) caps. Margin headroom stays far from liquidation.
+  vol toward a ~2.8% daily portfolio vol, with per-coin (1.0x), gross
+  (3.0x) and net (2.6x) caps, plus signal shaping so moderate-but-agreeing
+  momentum sizes up without going all-in on a spike. Margin headroom stays far from liquidation.
 - **Daily guard** — a UTC day at -2.5% flattens and halts until the next
   split; a day at +5.5% cuts gross to 35% to lock the split in. Equity 7%
   below peak halves gross.

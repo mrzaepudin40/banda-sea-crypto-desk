@@ -28,11 +28,11 @@ export const CONFIG = {
     { hours: 72, weight: 0.20 },
     { hours: 168, weight: 0.15 },
   ],
-  grossCap: 2.2, // sum |weights| ceiling (x equity); perp margin cap is 5x
-  netCap: 2.2, // |sum weights| ceiling: never a one-way 3x bet
-  perCoinCap: 0.85, // single-coin |weight| ceiling
-  volTargetDaily: 0.020, // aim ~2.8% daily portfolio vol before guards
-  minSignal: 0.18, // |signal| below this = flat for that coin
+  grossCap: 3.0, // sum |weights| ceiling (x equity); perp margin cap is 5x
+  netCap: 2.6, // |sum weights| ceiling: never a one-way 3x bet
+  perCoinCap: 1.0, // single-coin |weight| ceiling
+  volTargetDaily: 0.028, // aim ~2.8% daily portfolio vol before guards
+  minSignal: 0.15, // |signal| below this = flat for that coin
   rebalanceBand: 0.035, // trade only if |target-current| > 3.5% of equity
   maxOrderFrac: 0.24, // venue caps one opening order at 25% of equity
   dayStop: -0.025, // UTC-day PnL <= -2.5%: flatten, halt to next UTC day
@@ -103,7 +103,10 @@ export function targetWeights(seriesByBase, cfg = CONFIG, scale = 1) {
     }
     const dailyVol = Math.max(hourlyVol(closes) * Math.sqrt(24), 0.008);
     const unit = (cfg.volTargetDaily / Math.sqrt(Math.max(bases.length, 1))) / dailyVol;
-    raw[base] = clamp(signal * unit * 2.4, -cfg.perCoinCap, cfg.perCoinCap);
+    // Signal shaping: moderate-but-agreeing signals size up (exponent < 1),
+    // full conviction still caps — brave gross, shaped variance.
+    const shaped = Math.sign(signal) * Math.pow(Math.abs(signal), 0.7);
+    raw[base] = clamp(shaped * unit * 2.6, -cfg.perCoinCap, cfg.perCoinCap);
   }
   // Gross cap.
   let gross = Object.values(raw).reduce((a, w) => a + Math.abs(w), 0);
